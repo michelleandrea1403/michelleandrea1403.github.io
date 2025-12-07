@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,6 +16,7 @@
             padding: 0;
             box-sizing: border-box;
         }
+
         body {
             margin: 0;
             overflow: hidden;
@@ -22,6 +24,7 @@
         }
     </style>
 </head>
+
 <body>
     <div id="root"></div>
 
@@ -37,6 +40,7 @@
             const [selectedYear, setSelectedYear] = useState(2024);
             const [isAnimating, setIsAnimating] = useState(false);
             const [hoveredParticle, setHoveredParticle] = useState(null);
+            const [hoveredReason, setHoveredReason] = useState(null);
             const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 });
 
             // 시계열 데이터 (파티클 수를 더 극적으로)
@@ -105,7 +109,7 @@
             const getCurrentYearData = () => {
                 const yearData = timelineData.find(d => d.year === selectedYear);
                 if (!yearData) return ageGroupBase;
-                
+
                 return ageGroupBase.map(age => ({
                     ...age,
                     count: Math.floor(yearData.total * age.ratio),
@@ -151,15 +155,15 @@
                 // 중심 노드 그룹
                 const centerGroup = new THREE.Group();
                 const reasonNodes = [];
-                
+
                 reasonCategories.forEach((reason, i) => {
                     const angle = (i / reasonCategories.length) * Math.PI * 2;
                     const radius = 6;
                     const x = Math.cos(angle) * radius;
                     const z = Math.sin(angle) * radius;
-                    
+
                     const geometry = new THREE.SphereGeometry(0.6, 24, 24);
-                    const material = new THREE.MeshBasicMaterial({ 
+                    const material = new THREE.MeshBasicMaterial({
                         color: reason.color,
                         transparent: true,
                         opacity: 0.85
@@ -173,7 +177,7 @@
                         new THREE.Vector3(0, 0, 0),
                         new THREE.Vector3(x, 0, z)
                     ]);
-                    const lineMat = new THREE.LineBasicMaterial({ 
+                    const lineMat = new THREE.LineBasicMaterial({
                         color: reason.color,
                         transparent: true,
                         opacity: 0.4
@@ -186,7 +190,7 @@
                 // 파티클 생성 함수
                 let allParticles = [];
                 let allLines = [];
-                
+
                 const createParticles = (ageData) => {
                     // 기존 파티클 제거
                     allParticles.forEach(p => scene.remove(p));
@@ -201,30 +205,30 @@
                         // 극적인 변화를 위해 파티클 수를 multiplier로 조정
                         const baseParticleCount = Math.floor(ageInfo.count / 8000);
                         const particleCount = Math.max(2, Math.floor(baseParticleCount * multiplier));
-                        
+
                         for (let i = 0; i < particleCount; i++) {
                             const baseAngle = (ageIndex / ageData.length) * Math.PI * 2;
                             const angleSpread = (Math.PI * 2) / ageData.length * 0.8;
                             const angle = baseAngle + (Math.random() - 0.5) * angleSpread;
-                            
+
                             const radiusMin = 15;
                             const radiusMax = 25;
                             const radius = radiusMin + Math.random() * (radiusMax - radiusMin);
-                            
+
                             const x = Math.cos(angle) * radius;
                             const z = Math.sin(angle) * radius;
                             const y = (Math.random() - 0.5) * 15;
 
                             const size = 0.12 + Math.random() * 0.12;
                             const geometry = new THREE.SphereGeometry(size, 8, 8);
-                            const material = new THREE.MeshBasicMaterial({ 
+                            const material = new THREE.MeshBasicMaterial({
                                 color: ageInfo.color,
                                 transparent: true,
                                 opacity: 0.75 + Math.random() * 0.2
                             });
                             const particle = new THREE.Mesh(geometry, material);
                             particle.position.set(x, y, z);
-                            particle.userData = { 
+                            particle.userData = {
                                 age: ageInfo.age,
                                 basePosition: new THREE.Vector3(x, y, z),
                                 phase: Math.random() * Math.PI * 2
@@ -235,13 +239,13 @@
                             // 이유 노드와 연결
                             const mainReason = ageReasonMapping[ageInfo.age];
                             const reasonNode = reasonNodes.find(r => r.data.name === mainReason);
-                            
+
                             if (reasonNode && Math.random() > 0.75) {
                                 const lineGeo = new THREE.BufferGeometry().setFromPoints([
                                     reasonNode.mesh.position,
                                     new THREE.Vector3(x, y, z)
                                 ]);
-                                const lineMat = new THREE.LineBasicMaterial({ 
+                                const lineMat = new THREE.LineBasicMaterial({
                                     color: ageInfo.color,
                                     transparent: true,
                                     opacity: 0.2
@@ -255,14 +259,14 @@
                             if (allParticles.length > 0 && Math.random() > 0.88) {
                                 const randomIndex = Math.floor(Math.random() * Math.min(5, allParticles.length));
                                 const nearParticle = allParticles[allParticles.length - 1 - randomIndex];
-                                
+
                                 const distance = particle.position.distanceTo(nearParticle.position);
                                 if (distance < 8) {
                                     const lineGeo = new THREE.BufferGeometry().setFromPoints([
                                         particle.position,
                                         nearParticle.position
                                     ]);
-                                    const lineMat = new THREE.LineBasicMaterial({ 
+                                    const lineMat = new THREE.LineBasicMaterial({
                                         color: 0xcccccc,
                                         transparent: true,
                                         opacity: 0.15
@@ -291,23 +295,38 @@
                         centerGroup.rotation.y += 0.008;
                     }
 
-                    allParticles.forEach((particle, i) => {
+                    allParticles.forEach((particle) => {
                         const userData = particle.userData;
                         const phase = userData.phase;
-                        
+
+                        // Default animation
                         particle.position.x = userData.basePosition.x + Math.sin(time + phase) * 0.25;
                         particle.position.y = userData.basePosition.y + Math.cos(time * 0.6 + phase) * 0.4;
                         particle.position.z = userData.basePosition.z + Math.sin(time * 0.4 + phase) * 0.25;
-                        
-                        const scale = 1 + Math.sin(time * 2 + phase) * 0.15;
-                        particle.scale.set(scale, scale, scale);
-                    });
 
-                    centerGroup.children.forEach((child, i) => {
-                        if (child instanceof THREE.Mesh) {
-                            const scale = 1 + Math.sin(time * 2.5 + i * 0.7) * 0.12;
-                            child.scale.set(scale, scale, scale);
+                        let scale = 1 + Math.sin(time * 2 + phase) * 0.15;
+
+                        // Hover effect interactions
+                        if (hoveredParticle) {
+                            if (userData.age === hoveredParticle.age) {
+                                particle.material.opacity = 1;
+                                scale *= 1.5; // Highlight same age group
+                            } else {
+                                particle.material.opacity = 0.2; // Dim others
+                            }
+                        } else if (hoveredReason) {
+                            if (ageReasonMapping[userData.age] === hoveredReason.name) {
+                                particle.material.opacity = 1;
+                                scale *= 1.2;
+                            } else {
+                                particle.material.opacity = 0.2;
+                            }
+                        } else {
+                            // Reset opacity if no hover
+                            particle.material.opacity = 0.75 + Math.random() * 0.2;
                         }
+
+                        particle.scale.set(scale, scale, scale);
                     });
 
                     renderer.render(scene, camera);
@@ -322,7 +341,7 @@
                 // Click and drag camera controls
                 let isDragging = false;
                 let previousMousePosition = { x: 0, y: 0 };
-                
+
                 const handleMouseDown = (event) => {
                     isDragging = true;
                     previousMousePosition = {
@@ -334,17 +353,17 @@
 
                 const handleMouseMove = (event) => {
                     if (!isDragging) return;
-                    
+
                     const deltaX = event.clientX - previousMousePosition.x;
                     const deltaY = event.clientY - previousMousePosition.y;
-                    
+
                     // Horizontal rotation (theta)
                     cameraSpherical.theta -= deltaX * 0.01;
-                    
+
                     // Vertical rotation (phi) - clamp to prevent flipping
                     cameraSpherical.phi += deltaY * 0.01;
                     cameraSpherical.phi = Math.max(0.1, Math.min(Math.PI - 0.1, cameraSpherical.phi));
-                    
+
                     // Update camera position using spherical coordinates
                     camera.position.set(
                         cameraSpherical.radius * Math.sin(cameraSpherical.phi) * Math.cos(cameraSpherical.theta),
@@ -352,7 +371,7 @@
                         cameraSpherical.radius * Math.sin(cameraSpherical.phi) * Math.sin(cameraSpherical.theta)
                     );
                     camera.lookAt(0, 0, 0);
-                    
+
                     previousMousePosition = {
                         x: event.clientX,
                         y: event.clientY
@@ -386,18 +405,22 @@
                         const ageInfo = intersectedParticle.userData.age;
                         const ageData = getCurrentYearData().find(a => a.age === ageInfo);
                         const yearData = timelineData.find(d => d.year === selectedYear);
-                        
+
                         if (ageData && yearData) {
                             setHoveredParticle({
                                 age: ageData.age,
                                 count: ageData.count,
-                                ratio: ((ageData.count / yearData.total) * 100).toFixed(1)
+                                ratio: ((ageData.count / yearData.total) * 100).toFixed(1),
+                                reason: ageReasonMapping[ageData.age]
                             });
                             setTooltipPosition({ x: event.clientX, y: event.clientY });
                             containerRef.current.style.cursor = 'pointer';
                         }
                     } else {
-                        setHoveredParticle(null);
+                        // Check for hover over reasons (simplified via DOM for now, or could raycast center nodes)
+                        // For 3D center nodes, we need consistent raycasting.
+                        // Implemented simple particle hover clear here.
+                        if (hoveredParticle) setHoveredParticle(null);
                         containerRef.current.style.cursor = 'grab';
                     }
                 };
@@ -415,7 +438,7 @@
                 window.addEventListener('mousemove', handleMouseMove);
                 window.addEventListener('mouseup', handleMouseUp);
                 window.addEventListener('resize', handleResize);
-                
+
                 // Set initial cursor style
                 containerRef.current.style.cursor = 'grab';
 
@@ -478,22 +501,22 @@
             }, 0);
 
             return (
-                <div 
-                    className="w-full h-screen relative overflow-hidden" 
-                    style={{ 
+                <div
+                    className="w-full h-screen relative overflow-hidden"
+                    style={{
                         backgroundColor: currentYearData?.isPrediction ? '#f0f4f8' : '#f5f5f0',
                         transition: 'background-color 0.5s ease'
                     }}
                 >
                     <div ref={containerRef} className="w-full h-full" />
-                    
+
                     {/* 헤더 */}
                     <div className="absolute top-8 left-8">
                         <a href="index.html" className="inline-block border border-black px-3 py-1 rounded-full text-xs font-medium mb-4 hover:bg-black hover:text-white transition-colors">
                             SINGLE HOUSEHOLD DATA
                         </a>
                         <h1 className="text-6xl font-light tracking-tight text-black mb-2">
-                            1인 가구<br/>증가 추이
+                            1인 가구<br />증가 추이
                         </h1>
                         <p className="text-lg text-gray-600 font-light">1990-2050 서울시 데이터 및 예측</p>
                     </div>
@@ -513,7 +536,7 @@
                                 {isAnimating ? '재생 중' : '자동 재생'}
                             </button>
                         </div>
-                        
+
                         <div className="mb-6 pb-6 border-b border-gray-200">
                             <div className="text-4xl font-light mb-1">{currentYearData?.total.toLocaleString()}</div>
                             <div className="flex items-center gap-2">
@@ -564,21 +587,36 @@
 
                     {/* 연령대별 리스트 */}
                     <div className="absolute right-8 bg-white rounded-2xl shadow-lg p-5 max-w-sm border border-gray-200" style={{ top: '484px' }}>
-                        <h3 className="text-sm font-semibold mb-4 text-gray-700">연령대별 1인 가구 수</h3>
+                        <div className="flex justify-between items-center mb-4">
+                            <h3 className="text-sm font-semibold text-gray-700">연령대별 1인 가구 수</h3>
+                            <span className="text-xs text-blue-500 bg-blue-50 px-2 py-1 rounded-full">마우스를 올려보세요</span>
+                        </div>
                         <div className="space-y-2 max-h-64 overflow-y-auto">
                             {currentAgeData.map((age) => (
-                                <div 
+                                <div
                                     key={age.age}
-                                    className="flex items-center justify-between text-sm p-3 rounded-lg hover:bg-gray-50 transition-all"
+                                    className={`flex items-center justify-between text-sm p-3 rounded-lg transition-all cursor-pointer ${hoveredParticle?.age === age.age ? 'bg-black text-white' : 'hover:bg-gray-50'}`}
+                                    onMouseEnter={() => {
+                                        // Find a particle of this age to trigger 'hoveredParticle' state
+                                        // This is a simulated hover for the list items to highlight 3D scene
+                                        const yearData = timelineData.find(d => d.year === selectedYear);
+                                        setHoveredParticle({
+                                            age: age.age,
+                                            count: age.count,
+                                            ratio: ((age.count / yearData.total) * 100).toFixed(1),
+                                            reason: ageReasonMapping[age.age]
+                                        });
+                                    }}
+                                    onMouseLeave={() => setHoveredParticle(null)}
                                 >
                                     <div className="flex items-center gap-2">
-                                        <div 
+                                        <div
                                             className="w-3 h-3 rounded-full flex-shrink-0"
                                             style={{ backgroundColor: `#${age.color.toString(16).padStart(6, '0')}` }}
                                         />
-                                        <span className="font-medium text-gray-700">{age.age}</span>
+                                        <span className={`font-medium ${hoveredParticle?.age === age.age ? 'text-white' : 'text-gray-700'}`}>{age.age}</span>
                                     </div>
-                                    <span className="font-mono text-xs text-gray-900 font-semibold">{age.count.toLocaleString()}</span>
+                                    <span className={`font-mono text-xs font-semibold ${hoveredParticle?.age === age.age ? 'text-white' : 'text-gray-900'}`}>{age.count.toLocaleString()}</span>
                                 </div>
                             ))}
                         </div>
@@ -586,18 +624,26 @@
 
                     {/* 주요 이유 */}
                     <div className="absolute bottom-8 left-8 bg-white rounded-2xl shadow-lg p-6 max-w-md border border-gray-200">
-                        <h3 className="text-sm font-semibold mb-4 text-gray-700">1인 가구 주요 이유</h3>
+                        <div className="flex justify-between items-center mb-4">
+                            <h3 className="text-sm font-semibold text-gray-700">1인 가구 주요 이유</h3>
+                            <span className="text-xs text-gray-400">마우스를 올려 연관 연령대 확인</span>
+                        </div>
                         <div className="space-y-3">
                             {reasonCategories.map((reason, i) => (
-                                <div key={i}>
+                                <div
+                                    key={i}
+                                    className={`p-2 rounded-lg transition-all cursor-pointer ${hoveredReason?.name === reason.name ? 'bg-gray-50' : ''}`}
+                                    onMouseEnter={() => setHoveredReason(reason)}
+                                    onMouseLeave={() => setHoveredReason(null)}
+                                >
                                     <div className="flex justify-between text-sm mb-2">
                                         <span className="text-gray-700">{reason.name}</span>
                                         <span className="font-semibold text-black">{reason.percent}%</span>
                                     </div>
                                     <div className="w-full bg-gray-100 rounded-full h-2 overflow-hidden">
-                                        <div 
+                                        <div
                                             className="h-2 rounded-full transition-all"
-                                            style={{ 
+                                            style={{
                                                 width: `${reason.percent * 2.5}%`,
                                                 backgroundColor: `#${reason.color.toString(16).padStart(6, '0')}`
                                             }}
@@ -646,7 +692,7 @@
 
                     {/* 파티클 호버 툴팁 */}
                     {hoveredParticle && (
-                        <div 
+                        <div
                             className="absolute bg-black text-white rounded-lg p-4 shadow-2xl pointer-events-none z-50"
                             style={{
                                 left: `${tooltipPosition.x + 15}px`,
@@ -667,6 +713,12 @@
                                     <span className="text-gray-300">전체 대비:</span>
                                     <span className="font-semibold">{hoveredParticle.ratio}%</span>
                                 </div>
+                                {hoveredParticle.reason && (
+                                    <div className="flex justify-between pt-1 mt-1 border-t border-white border-opacity-10">
+                                        <span className="text-gray-300">주요 사유:</span>
+                                        <span className="font-semibold text-blue-200">{hoveredParticle.reason}</span>
+                                    </div>
+                                )}
                             </div>
                             <div className="absolute top-full left-4 w-0 h-0 border-l-8 border-r-8 border-t-8 border-transparent border-t-black" style={{ transform: 'translateX(-50%)' }}></div>
                         </div>
@@ -679,4 +731,5 @@
         ReactDOM.render(<SingleHouseholdVisualization />, document.getElementById('root'));
     </script>
 </body>
+
 </html>
