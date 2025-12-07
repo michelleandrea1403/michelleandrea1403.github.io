@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1인 가구의 미래</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f5f0;
+            color: #1a1a1a;
+            overflow-x: hidden;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px 60px;
+            background: rgba(245, 245, 240, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .navbar.scrolled {
+            padding: 15px 60px;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 300;
+            cursor: pointer;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+            list-style: none;
+            font-size: 13px;
+            letter-spacing: 1px;
+        }
+
+        .nav-links a {
+            color: #1a1a1a;
+            text-decoration: none;
+            transition: opacity 0.3s;
+        }
+
+        .nav-links a:hover {
+            opacity: 0.6;
+        }
+
+        .nav-links a.active {
+            font-weight: 600;
+            border-bottom: 0px solid #1a1a1a;
+        }
+
+        .nav-right {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .search-icon,
+        .signin-btn {
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .signin-btn {
+            padding: 8px 20px;
+            border: 1px solid #1a1a1a;
+            border-radius: 20px;
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
+
+        .signin-btn:hover {
+            background: #1a1a1a;
+            color: #f5f5f0;
+        }
+
+        .hero {
+            margin-top: 80px;
+            padding: 80px 60px;
+            max-width: 1400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero-title {
+            font-size: 120px;
+            font-weight: 300;
+            line-height: 1;
+            margin-bottom: 70px;
+            letter-spacing: -3px;
+        }
+
+        .hero-section-title {
+            font-size: 28px;
+            font-weight: 400;
+            margin-bottom: 10px;
+            letter-spacing: -1px;
+        }
+
+        .stats {
+            position: absolute;
+            right: 80px;
+            top: 200px;
+            text-align: right;
+        }
+
+        .stat-item {
+            margin-bottom: 30px;
+        }
+
+        .stat-number {
+            font-size: 36px;
+            font-weight: 300;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            letter-spacing: 1px;
+            opacity: 0.6;
+        }
+
+        .agency-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border: 1px solid #1a1a1a;
+            border-radius: 20px;
+            font-size: 13px;
+            letter-spacing: 1px;
+            margin-bottom: 30px;
+        }
+
+        .agency-description {
+            max-width: 300px;
+            font-size: 16px;
+            line-height: 1.7;
+            opacity: 0.8;
+            margin-bottom: 40px;
+        }
+
+        .hero-image-container {
+            position: relative;
+            margin: 20px 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .hero-video-wrapper {
+            position: relative;
+            height: 600px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            transition: transform 0.5s ease;
+        }
+
+        .hero-video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .hero-video-wrapper:hover {
+            transform: translateY(-10px);
+        }
+
+        .hero-image {
+            width: 100%;
+            height: 600px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .hero-caption {
+            position: absolute;
+            bottom: 40px;
+            left: 40px;
+            color: white;
+            font-size: 14px;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .tagline {
+            text-align: center;
+            padding: 80px 60px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .tagline h2 {
+            font-size: 42px;
+            font-weight: 300;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .tagline p {
+            font-size: 32px;
+            font-weight: 300;
+            opacity: 0.5;
+            line-height: 1.6;
+        }
+
+        .features {
+            max-width: 1400px;
+            margin: 80px auto;
+            padding: 0 60px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        .feature-list {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .feature-card:hover {
+            background: #1a1a1a;
+            color: #ffffff;
+            transform: translateX(10px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .feature-card.highlight {
+            background: #1a1a1a;
+            color: white;
+        }
+
+        .feature-card:hover .feature-description {
+            opacity: 0.85;
+        }
+
+        .feature-title {
+            font-size: 20px;
+            font-weight: 500;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        .feature-description {
+            font-size: 12px;
+            opacity: 0.7;
+            line-height: 1.6;
+            letter-spacing: 0.5px;
+        }
+
+        .arrow-icon {
+            float: right;
+            opacity: 0.5;
+        }
+
+        .feature-image {
+            border-radius: 15px;
+            overflow: hidden;
+            height: 100%;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .feature-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .cta-section {
+            background: linear-gradient(135deg, #e8e8e0 0%, #d5d5ca 100%);
+            padding: 100px 60px;
+            margin: 80px 60px;
+            border-radius: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cta-content h2 {
+            font-size: 48px;
+            font-weight: 300;
+            margin-bottom: 20px;
+        }
+
+        .cta-btn {
+            padding: 15px 35px;
+            background: #1a1a1a;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 12px;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .cta-image {
+            max-width: 400px;
+        }
+
+        .cta-text {
+            font-size: 13px;
+            opacity: 0.7;
+            margin-bottom: 20px;
+            letter-spacing: 0.5px;
+        }
+
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 60px;
+            }
+
+            .stats {
+                position: static;
+                margin-top: 40px;
+                text-align: left;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+            }
+
+            .cta-section {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .nav-links {
+                display: none;
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeInUp 0.8s ease forwards;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="logo"> </div>
+        <ul class="nav-links">
+            <li><a href="index.html" class="active">HOME</a></li>
+            <li><a href="datavisual.html">DATA VISUALIZATION</a></li>
+
+        </ul>
+
+    </nav>
+
+    <section class="hero">
+        <div class="stats">
+            <div class="stat-item fade-in">
+                <div class="stat-number">1인가구, 미래의 새로운 기준</div>
+                <div class="stat-label">함께 사는 것보다 혼자 사는 것이 흔한 미래, 어떤 모습일까요?</div>
+            </div>
+            <div class="stat-item fade-in">
+                <div class="stat-number">2,443,895명</div>
+                <div class="stat-label"> 2050년 1인가구 수</div>
+            </div>
+            <div class="stat-item fade-in">
+                <div class="stat-number">전체 가구 수의 53.1% 차지</div>
+                <div class="stat-label">2050년 1인가구 전망</div>
+            </div>
+        </div>
+
+        <div class="agency-badge fade-in">1인가구 현황</div>
+        <div class="agency-description fade-in">
+            이 웹사이트를 통해 1인가구 현황과 미래의 1인가구 전망을 확인할 수 있습니다.
+        </div>
+
+        <h1 class="hero-title fade-in">
+            당신도<br><i>혼자</i><br>사시나요?
+        </h1>
+
+        <h2 class="hero-section-title fade-in">2057년, 1인가구에 대한 관점은?</h2>
+
+        <div class="hero-image-container fade-in">
+            <div class="hero-video-wrapper">
+                <video class="hero-video" autoplay muted loop playsinline controls>
+                    <source src="1020_인공지능시각화 과제.mp4" type="video/mp4">
+                    브라우저가 비디오를 지원하지 않습니다.
+                </video>
+                <div class="hero-caption">30대 여성, 직장인</div>
+            </div>
+            <div class="hero-video-wrapper">
+                <video class="hero-video" autoplay muted loop playsinline controls>
+                    <source src="김하나.mp4" type="video/mp4">
+                    브라우저가 비디오를 지원하지 않습니다.
+                </video>
+                <div class="hero-caption">20대 여성, 대학생</div>
+            </div>
+            <div class="hero-video-wrapper">
+                <video class="hero-video" autoplay muted loop playsinline controls>
+                    <source src="아저씨.mp4" type="video/mp4">
+                    브라우저가 비디오를 지원하지 않습니다.
+                </video>
+                <div class="hero-caption">50대 남성, 은퇴자</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="tagline fade-in">
+        <h2>한국의 1인 가구 비중은 지속적으로 증가하고 있습니다.</h2>
+        <p>이는 도시구조, 주거 유형, 소비 트렌드 등 다양한 영역에 영향을 미치고 있습니다.
+            <br>이러한 변화는 개인 중심의 생활 방식이 사회 전반에 확산되고 있음을 보여줍니다.
+            <br>혼자 사는 당신은 앞으로 어떤 삶을 살것인지 한번 확인해 보세요!
+        </p>
+    </section>
+
+    <section class="features">
+        <div class="feature-list">
+            <div class="feature-card fade-in" id="feature-city">
+                <div class="feature-title">
+                    도시구조
+                    <span class="arrow-icon">↗</span>
+                </div>
+                <div class="feature-description">
+                    서울특별시 주거단지 위주 구조<br>
+                </div>
+            </div>
+
+            <div class="feature-card fade-in" id="feature-housing">
+                <div class="feature-title">
+                    주거 유형
+                    <span class="arrow-icon">↗</span>
+                </div>
+                <div class="feature-description">
+                    원룸과 아파트 평균 면적 및 레이아웃<br>
+                </div>
+            </div>
+
+            <div class="feature-card fade-in" id="feature-consumer">
+                <div class="feature-title">
+                    소비 트렌드
+                    <span class="arrow-icon">↗</span>
+                </div>
+                <div class="feature-description">
+                    1인가구 유행 구매 아이템<br>
+                </div>
+            </div>
+
+            <div class="feature-card fade-in" id="feature-room-builder">
+                <div class="feature-title">
+                    25년 뒤 나의 방 만들기
+                    <span class="arrow-icon">↗</span>
+                </div>
+                <div class="feature-description">
+                    25년 뒤에는 다른 사람들과 함께 사는 것보다 혼자 사는 가능성이 높습니다.<br> 나의 방을 직접 만들어 보자!
+                </div>
+            </div>
+        </div>
+
+        <div class="feature-image fade-in">
+            <div id="feature-3d-viewer"
+                style="width:100%; height:668px; border-radius: 15px; overflow: hidden; background-color:#1a1a1a;">
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-section fade-in">
+        <div class="cta-content">
+            <h2>WHY<br>CITYARCADE?</h2>
+            <p class="cta-text">STAY UPDATED WITH PROPERTY<br>VALUATIONS & TRENDS</p>
+            <button class="cta-btn">WHY CHOOSE US</button>
+        </div>
+        <div class="cta-image">
+            <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=400" alt="Architecture Detail"
+                style="border-radius: 20px; width: 100%;">
+        </div>
+    </section>
+
+    <script>
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Intersection Observer for fade-in animations
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.fade-in').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(30px)';
+            el.style.transition = 'all 0.8s ease';
+            observer.observe(el);
+        });
+
+        // Smooth scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+    </script>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.152.2/build/three.module.js"
+        }
+    }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'https://unpkg.com/three@0.152.2/examples/jsm/controls/OrbitControls.js';
+        import { GLTFLoader } from 'https://unpkg.com/three@0.152.2/examples/jsm/loaders/GLTFLoader.js';
+
+        const container = document.getElementById('feature-3d-viewer');
+        if (container) {
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x1a1a1a);
+
+            const camera = new THREE.PerspectiveCamera(50, container.clientWidth / container.clientHeight, 0.1, 1000);
+            camera.position.set(2.5, 1.8, 3.2);
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setPixelRatio(window.devicePixelRatio);
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            container.appendChild(renderer.domElement);
+
+            const controls = new OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.target.set(0, 1, 0);
+
+            const ambient = new THREE.AmbientLight(0xffffff, 0.7);
+            scene.add(ambient);
+            const dir = new THREE.DirectionalLight(0xffffff, 0.8);
+            dir.position.set(5, 10, 7);
+            scene.add(dir);
+
+            const loader = new GLTFLoader();
+            let currentModel = null;
+
+            function disposeCurrentModel() {
+                if (!currentModel) return;
+                scene.remove(currentModel);
+                currentModel.traverse((obj) => {
+                    if (obj.isMesh) {
+                        obj.geometry?.dispose?.();
+                        if (obj.material) {
+                            if (Array.isArray(obj.material)) {
+                                obj.material.forEach(m => m.dispose && m.dispose());
+                            } else {
+                                obj.material.dispose && obj.material.dispose();
+                            }
+                        }
+                    }
+                });
+                currentModel = null;
+            }
+
+            function fitCameraToObject(object) {
+                const box = new THREE.Box3().setFromObject(object);
+                const size = box.getSize(new THREE.Vector3()).length();
+                const center = box.getCenter(new THREE.Vector3());
+                controls.target.copy(center);
+                camera.near = size / 500;
+                camera.far = size * 10;
+                camera.updateProjectionMatrix();
+                const dist = size * 0.9 / Math.tan((Math.PI * camera.fov) / 360);
+                const dirVec = new THREE.Vector3(1, 0.6, 1).normalize();
+                camera.position.copy(center.clone().add(dirVec.multiplyScalar(dist)));
+            }
+
+            function loadModel(path) {
+                disposeCurrentModel();
+                loader.load(
+                    path,
+                    (gltf) => {
+                        currentModel = gltf.scene;
+                        scene.add(currentModel);
+                        fitCameraToObject(currentModel);
+                    },
+                    undefined,
+                    (err) => {
+                        console.error('GLB load error:', err);
+                    }
+                );
+            }
+
+            function onResize() {
+                if (!container) return;
+                const w = container.clientWidth;
+                const h = container.clientHeight;
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+            }
+            window.addEventListener('resize', onResize);
+
+            (function animate() {
+                requestAnimationFrame(animate);
+                controls.update();
+                renderer.render(scene, camera);
+            })();
+
+            // Hook feature cards
+            const cityBtn = document.getElementById('feature-city');
+            const housingBtn = document.getElementById('feature-housing');
+            const consumerBtn = document.getElementById('feature-consumer');
+            const roomBuilderBtn = document.getElementById('feature-room-builder');
+
+            if (cityBtn) {
+                cityBtn.addEventListener('click', () => loadModel('nfs_u2_city_part_85mb_glb.glb'));
+            }
+            if (housingBtn) {
+                housingBtn.addEventListener('click', () => loadModel('loft_mini_studio_apartment__-.glb'));
+            }
+            if (consumerBtn) {
+                consumerBtn.addEventListener('click', () => loadModel('robot_dog.glb'));
+            }
+            if (roomBuilderBtn) {
+                roomBuilderBtn.addEventListener('click', () => {
+                    window.location.href = 'room-builder.html';
+                });
+            }
+
+            // Default model on load: 도시구조
+            loadModel('nfs_u2_city_part_85mb_glb.glb');
+        }
+    </script>
+</body>
+
+</html>

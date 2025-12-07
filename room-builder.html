@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>25년 뒤 나의 방 만들기</title>
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f5f0;
+            color: #1a1a1a;
+            overflow: hidden;
+        }
+
+        #app {
+            width: 100vw;
+            height: 100vh;
+        }
+
+        .game-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .start-screen,
+        .layout-screen {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .start-content,
+        .layout-content {
+            max-width: 800px;
+            padding: 40px;
+        }
+
+        .start-content h1 {
+            font-size: 80px;
+            font-weight: 300;
+            margin-bottom: 20px;
+            letter-spacing: -2px;
+        }
+
+        .start-content p {
+            font-size: 18px;
+            margin-bottom: 30px;
+            opacity: 0.7;
+            letter-spacing: 1px;
+        }
+
+        .start-btn,
+        .layout-btn {
+            padding: 15px 40px;
+            background: #1a1a1a;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 12px;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+        }
+
+        .start-btn:hover,
+        .layout-btn:hover {
+            opacity: 0.8;
+            transform: translateY(-2px);
+        }
+
+        .layout-grid {
+            display: flex;
+            gap: 40px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 40px;
+        }
+
+        .layout-card {
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .layout-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .layout-preview {
+            width: 200px;
+            height: 200px;
+            background: #e8e8e0;
+            border: 2px solid #1a1a1a;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+
+        .layout-card h3 {
+            font-size: 18px;
+            font-weight: 400;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .layout-card p {
+            font-size: 12px;
+            opacity: 0.6;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .build-screen {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: row;
+            align-items: stretch;
+        }
+
+        .sidebar {
+            width: 320px;
+            flex-shrink: 0;
+            border-right: 2px solid #1a1a1a;
+            padding: 30px;
+            overflow-y: auto;
+            background: #f5f5f0;
+        }
+
+        .sidebar h3 {
+            font-size: 24px;
+            font-weight: 300;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .category-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .category-btn {
+            width: 100%;
+            padding: 12px;
+            text-align: left;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 11px;
+            font-weight: 300;
+            border: 1px solid #1a1a1a;
+            border-radius: 8px;
+            background: white;
+            color: #1a1a1a;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .category-btn.active {
+            background: #1a1a1a;
+            color: white;
+        }
+
+        .furniture-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .furniture-btn {
+            width: 100%;
+            padding: 12px;
+            text-align: left;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 11px;
+            font-weight: 300;
+            border: 1px solid #1a1a1a;
+            border-radius: 8px;
+            background: white;
+            color: #1a1a1a;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .furniture-btn:hover:not(:disabled) {
+            background: #1a1a1a;
+            color: white;
+        }
+
+        .furniture-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 11px;
+            font-weight: 300;
+            border: 2px solid #1a1a1a;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .action-btn.primary {
+            background: #1a1a1a;
+            color: white;
+        }
+
+        .action-btn.secondary {
+            background: white;
+            color: #1a1a1a;
+        }
+
+        .action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .info-box {
+            margin-top: 30px;
+            padding: 20px;
+            border: 1px solid #1a1a1a;
+            border-radius: 8px;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        .canvas-container {
+            flex: 1;
+            position: relative;
+            min-width: 0;
+            height: 100%;
+        }
+
+        #room-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .finish-screen {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            position: relative;
+        }
+
+        .finish-sidebar {
+            width: 400px;
+            border: 2px solid #1a1a1a;
+            padding: 40px;
+            overflow-y: auto;
+            background: rgba(245, 245, 240, 0.95);
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            max-height: 90vh;
+            z-index: 100;
+        }
+
+        .finish-sidebar h2 {
+            font-size: 36px;
+            font-weight: 300;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+        }
+
+        .profile-box {
+            border: 2px solid #1a1a1a;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .profile-box h3 {
+            font-size: 18px;
+            font-weight: 300;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .profile-tag {
+            font-size: 12px;
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #1a1a1a;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app"></div>
+
+    <script type="module">
+        import * as THREE from 'three';
+
+        const app = document.getElementById('app');
+        let gameState = 'start';
+        let selectedLayout = null;
+        let selectedCategory = 'essentials';
+        let placedFurniture = [];
+        let previewItem = null;
+
+        let scene, camera, renderer, controls;
+        let raycaster, mouse;
+        let previewMesh = null;
+        let floor = null;
+        let furnitureMeshes = [];
+        let mountRef = null;
+
+        const layouts = [
+            { id: 'rect', name: 'Rectangle', width: 5, depth: 6 },
+            { id: 'lshape', name: 'Super Challenging', width: 4, depth: 5 },
+            { id: 'narrow', name: 'Narrow', width: 4, depth: 7 }
+        ];
+
+        const furnitureData = {
+            essentials: [
+                { id: 'bed', name: 'Bed', w: 1.5, d: 2.5, h: 0.5, color: 0x4a5a7a, limit: 1 },
+                { id: 'desk', name: 'Table', w: 1.5, d: 0.8, h: 0.75, color: 0x6b7a5c, limit: 1 },
+                { id: 'chair', name: 'Chair', w: 0.5, d: 0.5, h: 0.9, color: 0x7a6a5a, limit: 4 }
+            ],
+            storage: [
+                { id: 'wardrobe', name: 'Wardrobe', w: 1.5, d: 0.6, h: 2, color: 0x6a7a5a, limit: 2 },
+                { id: 'shelf', name: 'Bookshelf', w: 1.2, d: 0.4, h: 1.8, color: 0x8a7a5a, limit: 3 }
+            ],
+            living: [
+                { id: 'sofa', name: 'Sofa', w: 2, d: 0.9, h: 0.8, color: 0x5a6a7a, limit: 1 },
+                { id: 'table', name: 'Coffee Table', w: 1.2, d: 0.6, h: 0.4, color: 0x7a8a6a, limit: 2 },
+                { id: 'tv', name: 'TV Stand', w: 1.5, d: 0.4, h: 0.6, color: 0x3a4a5a, limit: 1 }
+            ],
+            decor: [
+                { id: 'plant', name: 'Plant', w: 0.3, d: 0.3, h: 0.6, color: 0x5a9a6a, limit: 99 },
+                { id: 'lamp', name: 'Lamp', w: 0.3, d: 0.3, h: 1.2, color: 0xd4b537, limit: 99 },
+                { id: 'rug', name: 'Rug', w: 2, d: 1.5, h: 0.05, color: 0x9a9a8a, limit: 99 }
+            ],
+            hobby: [
+                { id: 'guitar', name: 'Guitar Stand', w: 0.4, d: 0.4, h: 1, color: 0x8a5a4a, limit: 2 },
+                { id: 'mat', name: 'Yoga Mat', w: 0.6, d: 1.8, h: 0.02, color: 0x7a9a7a, limit: 2 },
+                { id: 'pc', name: 'PC Setup', w: 1.2, d: 0.6, h: 0.7, color: 0x4a5a6a, limit: 1 }
+            ]
+        };
+
+        const cameraControls = {
+            enabled: true,
+            target: new THREE.Vector3(0, 1.5, 0),
+            minDistance: 5,
+            maxDistance: 25,
+            minPolarAngle: 0.1,
+            maxPolarAngle: Math.PI / 2.5,
+            rotateSpeed: 0.5,
+            isDragging: false,
+            lastMouse: { x: 0, y: 0 },
+            phi: Math.PI / 3.5,
+            theta: Math.PI / 4,
+            radius: 12
+        };
+
+        function render() {
+            if (gameState === 'start') {
+                renderStartScreen();
+            } else if (gameState === 'layout') {
+                renderLayoutScreen();
+            } else if (gameState === 'build') {
+                renderBuildScreen();
+            } else if (gameState === 'finish') {
+                renderFinishScreen();
+            }
+        }
+
+        function renderStartScreen() {
+            app.innerHTML = `
+                <div class="game-container start-screen">
+                    <div class="start-content">
+                        <h1>ROOM</h1>
+                        <h1>BUILDER</h1>
+                        <p style="text-transform: uppercase; letter-spacing: 2px; margin-top: 20px;">Design Your Perfect Studio</p>
+                        <p style="font-size: 14px; margin-top: 10px; opacity: 0.6;">
+                            Arrange furniture in your compact city apartment. Test your spatial planning skills and discover your design style.
+                        </p>
+                        <button class="start-btn" onclick="window.startGame()">Start Building</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderLayoutScreen() {
+            const layoutsHtml = layouts.map(layout => `
+                <div class="layout-card" onclick="window.selectLayout('${layout.id}')">
+                    <div class="layout-preview">🏠</div>
+                    <h3>${layout.name}</h3>
+                    <p>${layout.width}m × ${layout.depth}m</p>
+                </div>
+            `).join('');
+
+            app.innerHTML = `
+                <div class="game-container layout-screen">
+                    <div class="layout-content">
+                        <h1 style="font-size: 60px; font-weight: 300; margin-bottom: 40px; text-transform: uppercase; letter-spacing: -1px;">Choose Layout</h1>
+                        <div class="layout-grid">
+                            ${layoutsHtml}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderBuildScreen() {
+            const categories = Object.keys(furnitureData);
+            const categoryButtons = categories.map(cat => `
+                <button class="category-btn ${selectedCategory === cat ? 'active' : ''}" 
+                        onclick="window.selectCategory('${cat}')">
+                    ${cat}
+                </button>
+            `).join('');
+
+            const currentFurniture = furnitureData[selectedCategory];
+            const furnitureButtons = currentFurniture.map(item => {
+                const count = placedFurniture.filter(p => p.type === item.id).length;
+                const disabled = count >= item.limit;
+                return `
+                    <button class="furniture-btn ${previewItem === item.id ? 'active' : ''}" 
+                            ${disabled ? 'disabled' : ''}
+                            onclick="window.selectFurniture('${item.id}')">
+                        ${item.name} ${count > 0 ? `(${count}/${item.limit})` : ''}
+                    </button>
+                `;
+            }).join('');
+
+            app.innerHTML = `
+                <div class="game-container build-screen">
+                    <div class="sidebar">
+                        <h3>Furniture</h3>
+                        <div class="category-buttons">
+                            ${categoryButtons}
+                        </div>
+                        <div class="furniture-list">
+                            ${furnitureButtons}
+                        </div>
+                        <div class="action-buttons">
+                            <button class="action-btn primary" ${previewItem ? '' : 'disabled'} 
+                                    onclick="window.rotateFurniture()">
+                                Rotate (R)
+                            </button>
+                            <button class="action-btn secondary" onclick="window.finishRoom()">
+                                Finish Room
+                            </button>
+                        </div>
+                        <div class="info-box">
+                            <p>Right-click + drag to orbit</p>
+                            <p>Scroll to zoom</p>
+                            <p>Press R to rotate</p>
+                            <p>Items: ${placedFurniture.length}</p>
+                        </div>
+                    </div>
+                    <div class="canvas-container" id="canvas-mount"></div>
+                </div>
+            `;
+
+            mountRef = document.getElementById('canvas-mount');
+            initThreeJS();
+        }
+
+        function renderFinishScreen() {
+            const tags = analyzeRoom();
+            const tagsHtml = tags.map(tag => `<div class="profile-tag">${tag}</div>`).join('');
+
+            app.innerHTML = `
+                <div class="game-container finish-screen">
+                    <div class="canvas-container" id="canvas-mount-finish"></div>
+                    <div class="finish-sidebar">
+                        <h2>Complete</h2>
+                        <div class="profile-box">
+                            <h3>Your Profile</h3>
+                            ${tagsHtml}
+                        </div>
+                        <div class="action-buttons">
+                            <button class="action-btn primary" onclick="window.takeScreenshot()">
+                                Take Screenshot
+                            </button>
+                            <button class="action-btn secondary" onclick="window.restartLayout()">
+                                Different Layout
+                            </button>
+                            <button class="action-btn secondary" onclick="window.location.href = 'index.html'">
+                                Home
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            mountRef = document.getElementById('canvas-mount-finish');
+            if (!scene) {
+                initThreeJS();
+            }
+            cameraControls.enabled = false;
+        }
+
+        function initThreeJS() {
+            if (!mountRef) return;
+
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xf5f5f0);
+
+            camera = new THREE.PerspectiveCamera(
+                60,
+                mountRef.clientWidth / mountRef.clientHeight,
+                0.1,
+                1000
+            );
+            updateCamera();
+
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(mountRef.clientWidth, mountRef.clientHeight);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            mountRef.appendChild(renderer.domElement);
+
+            raycaster = new THREE.Raycaster();
+            mouse = new THREE.Vector2();
+
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+            scene.add(ambientLight);
+
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.6);
+            dirLight.position.set(5, 10, 5);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.width = 2048;
+            dirLight.shadow.mapSize.height = 2048;
+            scene.add(dirLight);
+
+            const hemiLight = new THREE.HemisphereLight(0xffffff, 0x808080, 0.4);
+            scene.add(hemiLight);
+
+            if (selectedLayout) {
+                createRoom(selectedLayout);
+            }
+
+            setupEventListeners();
+
+            // Also add mousemove listener to the container for preview tracking
+            if (mountRef) {
+                mountRef.addEventListener('mousemove', handleCanvasMouseMove);
+            }
+
+            animate();
+
+            window.addEventListener('resize', () => {
+                if (!mountRef) return;
+                camera.aspect = mountRef.clientWidth / mountRef.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(mountRef.clientWidth, mountRef.clientHeight);
+            });
+        }
+
+        function updateCamera() {
+            const x = cameraControls.radius * Math.sin(cameraControls.phi) * Math.cos(cameraControls.theta);
+            const y = cameraControls.radius * Math.cos(cameraControls.phi);
+            const z = cameraControls.radius * Math.sin(cameraControls.phi) * Math.sin(cameraControls.theta);
+            camera.position.set(x, y, z);
+            camera.lookAt(cameraControls.target);
+        }
+
+        function setupEventListeners() {
+            if (!renderer) return;
+
+            renderer.domElement.addEventListener('mousedown', (e) => {
+                if (e.button === 2) {
+                    cameraControls.isDragging = true;
+                    cameraControls.lastMouse = { x: e.clientX, y: e.clientY };
+                }
+            });
+
+            renderer.domElement.addEventListener('mousemove', (e) => {
+                if (cameraControls.isDragging) {
+                    const deltaX = e.clientX - cameraControls.lastMouse.x;
+                    const deltaY = e.clientY - cameraControls.lastMouse.y;
+
+                    cameraControls.theta -= deltaX * 0.01 * cameraControls.rotateSpeed;
+                    cameraControls.phi = Math.max(
+                        cameraControls.minPolarAngle,
+                        Math.min(cameraControls.maxPolarAngle, cameraControls.phi + deltaY * 0.01 * cameraControls.rotateSpeed)
+                    );
+
+                    cameraControls.lastMouse = { x: e.clientX, y: e.clientY };
+                    updateCamera();
+                } else if (previewItem) {
+                    handleCanvasMouseMove(e);
+                }
+            });
+
+            renderer.domElement.addEventListener('mouseup', () => {
+                cameraControls.isDragging = false;
+            });
+
+            renderer.domElement.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                cameraControls.radius = Math.max(
+                    cameraControls.minDistance,
+                    Math.min(cameraControls.maxDistance, cameraControls.radius + e.deltaY * 0.01)
+                );
+                updateCamera();
+            });
+
+            renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
+            renderer.domElement.addEventListener('mousedown', handleCanvasClick);
+        }
+
+        function createRoom(layout) {
+            const { width, depth } = layout;
+
+            const floorGeometry = new THREE.PlaneGeometry(width, depth);
+            const floorMaterial = new THREE.MeshStandardMaterial({
+                color: 0xededed,
+                roughness: 0.9,
+                metalness: 0
+            });
+            floor = new THREE.Mesh(floorGeometry, floorMaterial);
+            floor.rotation.x = -Math.PI / 2;
+            floor.receiveShadow = true;
+            floor.name = 'floor';
+            scene.add(floor);
+
+            const wallHeight = 3;
+            const wallThickness = 0.1;
+            const wallMaterial = new THREE.MeshStandardMaterial({
+                color: 0xa9a9a9,
+                roughness: 0.85,
+                metalness: 0.05
+            });
+
+            const backWall = new THREE.Mesh(
+                new THREE.BoxGeometry(width, wallHeight, wallThickness),
+                wallMaterial
+            );
+            backWall.position.set(0, wallHeight / 2, -depth / 2);
+            scene.add(backWall);
+
+            const leftWall = new THREE.Mesh(
+                new THREE.BoxGeometry(wallThickness, wallHeight, depth),
+                wallMaterial
+            );
+            leftWall.position.set(-width / 2, wallHeight / 2, 0);
+            scene.add(leftWall);
+
+            const rightWall = new THREE.Mesh(
+                new THREE.BoxGeometry(wallThickness, wallHeight, depth),
+                wallMaterial
+            );
+            rightWall.position.set(width / 2, wallHeight / 2, 0);
+            scene.add(rightWall);
+
+            const doorWidth = 1;
+            const doorHeight = 2.2;
+            const doorThickness = 0.15;
+            const doorMaterial = new THREE.MeshStandardMaterial({
+                color: 0x8b6f47,
+                roughness: 0.6,
+                metalness: 0.3
+            });
+            const door = new THREE.Mesh(
+                new THREE.BoxGeometry(doorThickness, doorHeight, doorWidth),
+                doorMaterial
+            );
+            door.position.set(width / 2 + 0.05, doorHeight / 2, depth / 2 - doorWidth / 2);
+            scene.add(door);
+
+            const kitchen = new THREE.Mesh(
+                new THREE.BoxGeometry(2, 1, 1.5),
+                new THREE.MeshStandardMaterial({ color: 0x4a4a4a })
+            );
+            kitchen.position.set(-width / 2 + 1, 0.5, -depth / 2 + 0.75);
+            kitchen.castShadow = true;
+            scene.add(kitchen);
+
+            const bathroom = new THREE.Mesh(
+                new THREE.BoxGeometry(2, 0.1, 2),
+                new THREE.MeshStandardMaterial({ color: 0x9a9a9a })
+            );
+            bathroom.position.set(width / 2 - 1, 0.05, depth / 2 - 1);
+            scene.add(bathroom);
+
+            updateFurnitureMeshes();
+        }
+
+        function handleCanvasMouseMove(e) {
+            if (!previewItem || !mountRef || !scene || !camera || !previewMesh) return;
+            if (cameraControls.isDragging) return;
+
+            const rect = mountRef.getBoundingClientRect();
+            mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+            raycaster.setFromCamera(mouse, camera);
+
+            if (floor) {
+                const intersects = raycaster.intersectObject(floor);
+                if (intersects.length > 0) {
+                    const point = intersects[0].point;
+                    const snappedX = Math.round(point.x * 4) / 4;
+                    const snappedZ = Math.round(point.z * 4) / 4;
+                    previewMesh.position.x = snappedX;
+                    previewMesh.position.z = snappedZ;
+                }
+            }
+        }
+
+        function handleCanvasClick(e) {
+            if (!previewItem || !previewMesh || e.button === 2) return;
+            if (cameraControls.isDragging) return;
+
+            const furniture = Object.values(furnitureData)
+                .flat()
+                .find(f => f.id === previewItem);
+
+            // Get the actual mesh from the group (first child)
+            const actualMesh = previewMesh.children[0];
+
+            const newItem = {
+                id: Date.now(),
+                type: previewItem,
+                position: {
+                    x: previewMesh.position.x,
+                    y: furniture.h / 2, // Use furniture height / 2 for y position
+                    z: previewMesh.position.z
+                },
+                rotation: previewMesh.rotation.y,
+                data: furniture
+            };
+
+            placedFurniture.push(newItem);
+
+            scene.remove(previewMesh);
+            previewMesh = null;
+            previewItem = null;
+            updateFurnitureMeshes();
+            render();
+        }
+
+        function updateFurnitureMeshes() {
+            if (!scene) return;
+
+            furnitureMeshes.forEach(mesh => scene.remove(mesh));
+            furnitureMeshes = [];
+
+            placedFurniture.forEach(item => {
+                const geometry = new THREE.BoxGeometry(item.data.w, item.data.h, item.data.d);
+                const material = new THREE.MeshStandardMaterial({
+                    color: item.data.color,
+                    metalness: 0.1,
+                    roughness: 0.7
+                });
+                const mesh = new THREE.Mesh(geometry, material);
+                mesh.position.set(item.position.x, item.position.y, item.position.z);
+                mesh.rotation.y = item.rotation;
+                mesh.castShadow = true;
+                mesh.receiveShadow = true;
+                scene.add(mesh);
+                furnitureMeshes.push(mesh);
+            });
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            if (renderer && scene && camera) {
+                renderer.render(scene, camera);
+            }
+        }
+
+        window.startGame = () => {
+            gameState = 'layout';
+            render();
+        };
+
+        window.selectLayout = (layoutId) => {
+            selectedLayout = layouts.find(l => l.id === layoutId);
+            gameState = 'build';
+            render();
+        };
+
+        window.selectCategory = (cat) => {
+            selectedCategory = cat;
+            render();
+        };
+
+        window.selectFurniture = (furnitureId) => {
+            if (!scene) {
+                console.error('Scene not initialized');
+                return;
+            }
+
+            if (previewMesh) {
+                scene.remove(previewMesh);
+                previewMesh = null;
+            }
+
+            const furniture = Object.values(furnitureData)
+                .flat()
+                .find(f => f.id === furnitureId);
+
+            if (!furniture) {
+                console.error('Furniture not found:', furnitureId);
+                return;
+            }
+
+            const count = placedFurniture.filter(p => p.type === furnitureId).length;
+            if (count >= furniture.limit) return;
+
+            previewItem = furnitureId;
+
+            // Create phantom preview mesh
+            const geometry = new THREE.BoxGeometry(furniture.w, furniture.h, furniture.d);
+
+            // Semi-transparent material for the phantom - brighter and more visible
+            const material = new THREE.MeshStandardMaterial({
+                color: furniture.color,
+                transparent: true,
+                opacity: 0.6,
+                metalness: 0.2,
+                roughness: 0.8,
+                side: THREE.DoubleSide,
+                depthWrite: false // Allow transparency to work better
+            });
+            const mesh = new THREE.Mesh(geometry, material);
+            mesh.position.y = furniture.h / 2;
+
+            // Add wireframe outline to show edges clearly - use bright white/yellow for visibility
+            const edges = new THREE.EdgesGeometry(geometry);
+            const wireframeMaterial = new THREE.LineBasicMaterial({
+                color: 0xffff00, // Bright yellow for high visibility
+                linewidth: 3
+            });
+            const wireframe = new THREE.LineSegments(edges, wireframeMaterial);
+            wireframe.position.y = furniture.h / 2;
+
+            // Group to keep mesh and wireframe together
+            const previewGroup = new THREE.Group();
+            previewGroup.add(mesh);
+            previewGroup.add(wireframe);
+            previewGroup.userData.isPreview = true;
+
+            // Set initial position at center of room
+            previewGroup.position.set(0, 0, 0);
+
+            scene.add(previewGroup);
+            previewMesh = previewGroup; // Store the group as previewMesh
+        };
+
+        window.rotateFurniture = () => {
+            if (previewMesh) {
+                previewMesh.rotation.y += Math.PI / 2;
+                // Wireframe is already part of the group, so it rotates automatically
+            }
+        };
+
+        window.finishRoom = () => {
+            cameraControls.phi = Math.PI / 3.5;
+            cameraControls.theta = Math.PI / 4;
+            cameraControls.radius = 15;
+            updateCamera();
+            cameraControls.enabled = false;
+            gameState = 'finish';
+            render();
+        };
+
+        window.takeScreenshot = () => {
+            if (renderer) {
+                renderer.render(scene, camera);
+                const dataURL = renderer.domElement.toDataURL('image/png');
+                const link = document.createElement('a');
+                link.download = 'my-room.png';
+                link.href = dataURL;
+                link.click();
+            }
+        };
+
+        window.restartLayout = () => {
+            gameState = 'layout';
+            placedFurniture = [];
+            selectedLayout = null;
+            if (scene) {
+                scene.clear();
+            }
+            render();
+        };
+
+        window.restart = () => {
+            gameState = 'start';
+            placedFurniture = [];
+            selectedLayout = null;
+            previewItem = null;
+            if (scene) {
+                scene.clear();
+            }
+            scene = null;
+            camera = null;
+            renderer = null;
+            render();
+        };
+
+        window.addEventListener('keydown', (e) => {
+            if (gameState === 'build' && (e.key === 'r' || e.key === 'R')) {
+                window.rotateFurniture();
+            } else if (gameState === 'build' && (e.key === 'Delete' || e.key === 'Backspace')) {
+                if (placedFurniture.length > 0) {
+                    placedFurniture.pop();
+                    updateFurnitureMeshes();
+                    render();
+                }
+            }
+        });
+
+        function analyzeRoom() {
+            const tags = [];
+            const counts = {};
+
+            placedFurniture.forEach(item => {
+                counts[item.type] = (counts[item.type] || 0) + 1;
+            });
+
+            if (counts['plant'] >= 3) tags.push('🌿 You like cozy natural spaces');
+            if (counts['desk'] || counts['pc']) tags.push('💼 You value productivity');
+            if (counts['sofa'] && counts['tv']) tags.push('🛋️ Relaxation-focused');
+            if (counts['guitar'] || counts['mat']) tags.push('🎸 Hobby-oriented lifestyle');
+            if (placedFurniture.length <= 5) tags.push('✨ Minimalist aesthetic');
+            if (counts['shelf'] || counts['wardrobe']) tags.push('📦 Organized & practical');
+
+            return tags.length > 0 ? tags : ['🏠 Balanced lifestyle'];
+        }
+
+        render();
+    </script>
+</body>
+
+</html>
