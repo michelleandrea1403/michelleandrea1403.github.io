@@ -379,6 +379,29 @@
         .fade-in {
             animation: fadeInUp 0.8s ease forwards;
         }
+
+        /* Confetti Effect */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            pointer-events: none;
+            opacity: 0;
+            z-index: 9999;
+        }
+
+        @keyframes explosion {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(0);
+                opacity: 0;
+            }
+        }
     </style>
 </head>
 
@@ -555,6 +578,48 @@
                 }
             });
         });
+
+        // Confetti Explosion Effect
+        const ctaBtn = document.querySelector('.cta-btn');
+        if (ctaBtn) {
+            ctaBtn.addEventListener('click', (e) => {
+                const colors = ['#ff6b6b', '#feca57', '#48dbfb', '#ff9ff3', '#54a0ff'];
+                const particleCount = 50;
+
+                // Create particles
+                for (let i = 0; i < particleCount; i++) {
+                    const particle = document.createElement('div');
+                    particle.classList.add('confetti');
+
+                    // Random colors
+                    particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+
+                    // Set initial position to click coordinates
+                    // Use clientX/Y directly for fixed positioning
+                    particle.style.left = `${e.clientX}px`;
+                    particle.style.top = `${e.clientY}px`;
+
+                    // Random direction and distance
+                    const angle = Math.random() * Math.PI * 2;
+                    const velocity = 50 + Math.random() * 150; // Random distance
+                    const tx = Math.cos(angle) * velocity;
+                    const ty = Math.sin(angle) * velocity;
+
+                    particle.style.setProperty('--tx', `${tx}px`);
+                    particle.style.setProperty('--ty', `${ty}px`);
+
+                    // Random animation properties
+                    particle.style.animation = `explosion ${0.8 + Math.random() * 0.5}s ease-out forwards`;
+
+                    document.body.appendChild(particle);
+
+                    // Cleanup
+                    setTimeout(() => {
+                        particle.remove();
+                    }, 1500);
+                }
+            });
+        }
     </script>
 
     <script type="importmap">
